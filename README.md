@@ -84,3 +84,23 @@ For common registry aliases:
 - `pypi` maps to `upload.pypi.org`
 - `testpypi` maps to `test.pypi.org`
 - Custom registries use the provided name as the hostname, or extract the hostname if a full URL is provided
+
+## Development
+
+The action's logic is `scripts/repository-login.sh`, run by the bash step of `action.yml`. Its proofs in
+`proofs/` run it with `HOME` set to a scratch directory and fake `uv` and `python` on `PATH`,
+using [Prova](https://github.com/prova-rs/prova), so no real `~/.netrc` is touched.
+
+The specification is `docs/design/login.md`. Each normative statement there carries a
+`<!-- claim: id -->` anchor, and each proof names the claims it proves with `covers`. The design
+documents are declared as Prova's spec source in `.prova/prova.toml`, which links the documents,
+the claims, and the proofs into one chain.
+
+From the repository root, use the following commands:
+
+- Run the proofs: `prova`
+- List claims that no proof covers: `prova owed`
+- List proofs that no claim backs: `prova specs backfill`
+
+When you change the action's behavior, update the design document first, then the proof that
+covers the claim, then the script. The `Proofs` workflow runs the proofs on every pull request.
